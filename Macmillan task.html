@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NHS Cancer Registration Statistics · England 2023</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@300;400;600;700&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --nhs:     #003087;
+  --nhs2:    #005EB8;
+  --accent:  #41B6E6;
+  --teal:    #009B9E;
+  --green:   #00A499;
+  --coral:   #ED8B00;
+  --red:     #DA291C;
+  --pink:    #AE2573;
+  --pale:    #EEF2F7;
+  --card:    #FFFFFF;
+  --txt:     #1D1D1B;
+  --muted:   #536070;
+  --border:  #D5DCE8;
+  --sh:      0 2px 14px rgba(0,48,135,.09);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Source Sans 3',sans-serif;background:var(--pale);color:var(--txt);font-size:14px}
+
+/* HEADER */
+header{
+  background:linear-gradient(130deg,#001f5c 0%,var(--nhs2) 55%,#0072CE 100%);
+  padding:28px 36px 22px; position:relative; overflow:hidden;
+}
+header::before{content:'';position:absolute;top:-80px;right:-80px;width:320px;height:320px;border-radius:50%;background:rgba(65,182,230,.12)}
+header::after{content:'';position:absolute;bottom:-90px;right:160px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.05)}
+.hdr{max-width:1380px;margin:0 auto;position:relative;z-index:1;display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.hdr-left h1{font-family:'Source Serif 4',serif;font-size:clamp(20px,2.8vw,32px);color:#fff;font-weight:600;line-height:1.2;margin-bottom:5px}
+.hdr-left p{color:rgba(255,255,255,.72);font-size:13px;font-weight:300}
+.nhs-pill{display:flex;align-items:center;gap:8px}
+.nhs-badge{background:#fff;color:var(--nhs);font-weight:700;font-size:17px;letter-spacing:2px;padding:4px 9px;border-radius:4px}
+.nhs-sub{color:rgba(255,255,255,.65);font-size:11px}
+.hdr-meta{text-align:right;color:rgba(255,255,255,.6);font-size:12px;line-height:1.7}
+
+/* NAV */
+nav{background:var(--nhs);border-bottom:3px solid var(--accent)}
+.nav-inner{max-width:1380px;margin:0 auto;display:flex;overflow-x:auto}
+.tab{background:none;border:none;color:rgba(255,255,255,.6);font-family:'Source Sans 3',sans-serif;
+     font-size:13px;font-weight:600;padding:13px 20px;cursor:pointer;
+     border-bottom:3px solid transparent;margin-bottom:-3px;white-space:nowrap;letter-spacing:.3px;transition:.2s}
+.tab:hover{color:#fff;background:rgba(255,255,255,.07)}
+.tab.on{color:#fff;border-bottom-color:var(--accent)}
+
+/* MAIN */
+main{max-width:1380px;margin:0 auto;padding:28px 36px 60px}
+.panel{display:none}.panel.on{display:block;animation:up .3s ease}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* SECTION LABEL */
+.slabel{font-family:'Source Serif 4',serif;font-size:18px;color:var(--nhs);
+        margin-bottom:18px;padding-bottom:10px;border-bottom:2px solid var(--border)}
+
+/* KPI ROW */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:14px;margin-bottom:22px}
+.kpi{background:var(--card);border-radius:10px;padding:18px 20px;box-shadow:var(--sh);
+     border-top:4px solid var(--accent);position:relative}
+.kpi.blue  {border-top-color:var(--nhs2)}
+.kpi.teal  {border-top-color:var(--teal)}
+.kpi.green {border-top-color:var(--green)}
+.kpi.red   {border-top-color:var(--red)}
+.kpi.pink  {border-top-color:var(--pink)}
+.kpi.coral {border-top-color:var(--coral)}
+.k-label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:7px}
+.k-val{font-size:clamp(22px,2.8vw,32px);font-weight:700;color:var(--nhs);line-height:1;margin-bottom:3px}
+.k-sub{font-size:11px;color:var(--muted)}
+
+/* GRID */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;margin-bottom:18px}
+@media(max-width:960px){.g2,.g3{grid-template-columns:1fr}}
+@media(max-width:700px){main{padding:18px 14px 40px}nav{padding:0}header{padding:18px 14px}}
+
+/* CARD */
+.card{background:var(--card);border-radius:10px;padding:22px;box-shadow:var(--sh);margin-bottom:18px}
+.ctitle{font-size:14px;font-weight:700;color:var(--nhs);margin-bottom:4px}
+.csub{font-size:11px;color:var(--muted);margin-bottom:16px}
+.cw{position:relative}
+
+/* INFO BOX */
+.info{background:#EEF6FF;border-left:4px solid var(--nhs2);border-radius:0 8px 8px 0;
+      padding:12px 16px;font-size:12.5px;color:#1a3560;margin-bottom:18px;line-height:1.6}
+.info strong{display:block;margin-bottom:3px;font-size:13px}
+
+/* TABLE */
+.dt{width:100%;border-collapse:collapse;font-size:12.5px}
+.dt th{background:var(--nhs);color:#fff;padding:9px 12px;text-align:left;font-weight:600;font-size:11.5px;letter-spacing:.3px}
+.dt td{padding:9px 12px;border-bottom:1px solid var(--border)}
+.dt tr:nth-child(even) td{background:#F5F8FF}
+.dt tr:hover td{background:#EBF3FF}
+.dt .rk{color:var(--muted);font-weight:700;font-size:11px}
+.badge{display:inline-block;padding:2px 8px;border-radius:12px;font-size:10.5px;font-weight:700}
+.b-blue{background:#DDEEFF;color:var(--nhs)}
+.b-teal{background:#D5F2F2;color:#006b6d}
+.b-red {background:#FFE8E6;color:var(--red)}
+.b-pink{background:#FFE0F2;color:var(--pink)}
+.b-grn {background:#D5F0EE;color:#006b5e}
+
+/* FOOTER */
+footer{text-align:center;padding:22px;font-size:11.5px;color:var(--muted);
+       border-top:1px solid var(--border);background:var(--card);margin-top:10px}
+
+/* HIGHLIGHT BAR inside charts */
+.legend-note{font-size:11px;color:var(--muted);margin-top:8px;text-align:center;font-style:italic}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hdr">
+    <div class="hdr-left">
+      <div class="nhs-pill" style="margin-bottom:10px">
+        <span class="nhs-badge">NHS</span>
+        <span class="nhs-sub">National Disease Registration Service · Accredited Official Statistics</span>
+      </div>
+      <h1>Cancer Registration Statistics, England 2023</h1>
+      <p>Counts and age-standardised rates for cancer diagnoses and deaths · Data extracted 05 July 2025</p>
+    </div>
+    <div class="hdr-meta">
+      Published: 30 October 2025<br>
+      Geography: England<br>
+      Source: NDRS, NHS England<br>
+      © Open Government Licence v3.0
+    </div>
+  </div>
+</header>
+
+<nav>
+  <div class="nav-inner">
+    <button class="tab on"  onclick="show('ov',this)">Overview</button>
+    <button class="tab"     onclick="show('t1',this)">Table 1 · Cancer Groups &amp; Stage</button>
+    <button class="tab"     onclick="show('t2',this)">Table 2 · ICD-10 Diagnoses</button>
+    <button class="tab"     onclick="show('t3',this)">Table 3 · ICD-10 Deaths</button>
+    <button class="tab"     onclick="show('sp',this)">Breast &amp; Prostate Specifics</button>
+  </div>
+</nav>
+
+<main>
+
+<!-- ===== OVERVIEW ===== -->
+<div id="ov" class="panel on">
+  <div class="kpis">
+    <div class="kpi blue"><div class="k-label">Total Registrations</div><div class="k-val">361,741</div><div class="k-sub">Excl. BCCs &amp; cSCCs · England 2023</div></div>
+    <div class="kpi teal"><div class="k-label">Age-Standardised Rate</div><div class="k-val">652.6</div><div class="k-sub">Per 100,000 · All persons</div></div>
+    <div class="kpi"><div class="k-label">Male Registrations</div><div class="k-val">192,249</div><div class="k-sub">ASR: 736.6 per 100,000</div></div>
+    <div class="kpi pink"><div class="k-label">Female Registrations</div><div class="k-val">169,492</div><div class="k-sub">ASR: 568.6 per 100,000</div></div>
+    <div class="kpi red"><div class="k-label">Total Cancer Deaths</div><div class="k-val">142,934</div><div class="k-sub">All malignant cancers 2023</div></div>
+    <div class="kpi coral"><div class="k-label">Mortality Ratio</div><div class="k-val">39.5%</div><div class="k-sub">Deaths as % of registrations</div></div>
+  </div>
+
+  <div class="g2">
+    <div class="card"><div class="ctitle">Registrations by Gender</div><div class="csub">All malignant excl. BCCs &amp; cSCCs · 2023</div>
+      <div class="cw" style="height:240px"><canvas id="c_genderDon"></canvas></div></div>
+    <div class="card"><div class="ctitle">Stage at Diagnosis · All Cancers</div><div class="csub">Persons · England 2023</div>
+      <div class="cw" style="height:240px"><canvas id="c_stageDon"></canvas></div></div>
+  </div>
+  <div class="card"><div class="ctitle">Top 10 Cancer Types by Registrations</div><div class="csub">Persons · All stages · NDRS Main Groups · England 2023</div>
+    <div class="cw" style="height:320px"><canvas id="c_top10"></canvas></div></div>
+  <div class="card"><div class="ctitle">Diagnoses vs Deaths — Key Cancer Sites</div><div class="csub">Persons · ICD-10 specific codes · England 2023</div>
+    <div class="cw" style="height:300px"><canvas id="c_dvd"></canvas></div></div>
+</div>
+
+<!-- ===== TABLE 1 ===== -->
+<div id="t1" class="panel">
+  <div class="slabel">Table 1 · Cancer Groups, Gender &amp; Stage at Diagnosis</div>
+  <div class="info"><strong>About this table</strong>Counts and age-standardised rates for 2023 cancer diagnoses in England by NDRS cancer group, gender, and stage at diagnosis. BCCs and cSCCs are auto-processed — stage is not routinely collected for these sites. Hormone status shown for breast cancer; Gleason grade shown for prostate cancer. Data source: NDRS, NHS England.</div>
+  <div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(155px,1fr))">
+    <div class="kpi blue"><div class="k-label">Total · Persons</div><div class="k-val">361,741</div><div class="k-sub">ASR 652.6</div></div>
+    <div class="kpi"><div class="k-label">Total · Males</div><div class="k-val">192,249</div><div class="k-sub">ASR 736.6</div></div>
+    <div class="kpi pink"><div class="k-label">Total · Females</div><div class="k-val">169,492</div><div class="k-sub">ASR 568.6</div></div>
+    <div class="kpi green"><div class="k-label">Stage 1 · Early</div><div class="k-val">90,840</div><div class="k-sub">25.1% of staged</div></div>
+    <div class="kpi red"><div class="k-label">Stage 4 · Advanced</div><div class="k-val">60,629</div><div class="k-sub">16.8% of staged</div></div>
+    <div class="kpi coral"><div class="k-label">Unstaged / Missing</div><div class="k-val">100,155</div><div class="k-sub">27.7% of all registrations</div></div>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="ctitle">Stage at Diagnosis Distribution</div><div class="csub">All cancers · Persons · England 2023</div>
+      <div class="cw" style="height:280px"><canvas id="c_t1stage"></canvas></div></div>
+    <div class="card"><div class="ctitle">Male vs Female · Top 8 Cancer Groups</div><div class="csub">All stages · England 2023</div>
+      <div class="cw" style="height:280px"><canvas id="c_t1gender"></canvas></div></div>
+  </div>
+  <div class="card"><div class="ctitle">Cancer Registrations by Group — Full Table</div><div class="csub">All stages · Persons · NDRS Main Groups · England 2023 · Ranked by total count</div>
+    <div style="overflow-x:auto"><table class="dt" id="dt_t1"></table></div></div>
+</div>
+
+<!-- ===== TABLE 2 ===== -->
+<div id="t2" class="panel">
+  <div class="slabel">Table 2 · Cancer Diagnoses by ICD-10 3-Digit Code</div>
+  <div class="info"><strong>About this table</strong>Age-standardised rates for 2023 cancer diagnoses in England by ICD-10 3-digit code and gender. Totals include all registrations (malignant, in situ, and benign). Non-melanoma skin cancer (C44) is the most frequently registered cancer by volume due to auto-processing.</div>
+  <div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(165px,1fr))">
+    <div class="kpi blue"><div class="k-label">All Registrations</div><div class="k-val">651,014</div><div class="k-sub">C00–C97, D00–D48 · incl. in situ</div></div>
+    <div class="kpi teal"><div class="k-label">All Malignant</div><div class="k-val">581,864</div><div class="k-sub">C00–C97 only</div></div>
+    <div class="kpi"><div class="k-label">Excl. NMSC</div><div class="k-val">354,820</div><div class="k-sub">Excl. C44 · more comparable</div></div>
+    <div class="kpi pink"><div class="k-label">Breast · C50</div><div class="k-val">50,535</div><div class="k-sub">Top site excl. skin</div></div>
+    <div class="kpi coral"><div class="k-label">Lung · C34</div><div class="k-val">42,064</div><div class="k-sub">Bronchus &amp; lung</div></div>
+  </div>
+  <div class="card"><div class="ctitle">Top 12 ICD-10 Diagnosis Sites (Persons)</div><div class="csub">Specific codes only (excl. ranges) · Ranked by count · England 2023</div>
+    <div class="cw" style="height:350px"><canvas id="c_t2bar"></canvas></div></div>
+  <div class="g2">
+    <div class="card"><div class="ctitle">ICD-10 Diagnosis Table · Top Sites</div><div class="csub">Persons · England 2023</div>
+      <div style="overflow-x:auto"><table class="dt" id="dt_t2"></table></div></div>
+    <div class="card"><div class="ctitle">Gender Split · Top 8 ICD Diagnosis Sites</div><div class="csub">Female vs Male · England 2023</div>
+      <div class="cw" style="height:290px"><canvas id="c_t2gender"></canvas></div></div>
+  </div>
+</div>
+
+<!-- ===== TABLE 3 ===== -->
+<div id="t3" class="panel">
+  <div class="slabel">Table 3 · Cancer Deaths by ICD-10 3-Digit Code</div>
+  <div class="info"><strong>About this table</strong>Age-standardised rates for 2023 cancer deaths in England by ICD-10 3-digit code and gender. Lung cancer (C34) remains the leading cause of cancer death, accounting for 18.2% of all cancer deaths. Mortality data reflects death registrations in 2023; late registrations may accrue over subsequent years.</div>
+  <div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(165px,1fr))">
+    <div class="kpi red"><div class="k-label">Total Cancer Deaths</div><div class="k-val">142,934</div><div class="k-sub">All malignant · England 2023</div></div>
+    <div class="kpi coral"><div class="k-label">Lung · C34</div><div class="k-val">26,041</div><div class="k-sub">18.2% of all cancer deaths</div></div>
+    <div class="kpi pink"><div class="k-label">Breast · C50</div><div class="k-val">9,428</div><div class="k-sub">6.6% of all cancer deaths</div></div>
+    <div class="kpi"><div class="k-label">Pancreas · C25</div><div class="k-val">8,632</div><div class="k-sub">84.9% mortality rate</div></div>
+    <div class="kpi teal"><div class="k-label">Colorectal · C18+C20</div><div class="k-val">11,579</div><div class="k-sub">Colon + Rectum combined</div></div>
+  </div>
+  <div class="card"><div class="ctitle">Top 12 Cancer Death Sites (Persons)</div><div class="csub">Specific ICD-10 codes · Ranked by count · England 2023</div>
+    <div class="cw" style="height:350px"><canvas id="c_t3bar"></canvas></div></div>
+  <div class="g2">
+    <div class="card"><div class="ctitle">Deaths Table · Top Sites</div><div class="csub">Persons · England 2023</div>
+      <div style="overflow-x:auto"><table class="dt" id="dt_t3"></table></div></div>
+    <div class="card"><div class="ctitle">Mortality Burden · % Diagnosed Who Died</div><div class="csub">Deaths ÷ Diagnoses · Key cancer sites · 2023</div>
+      <div class="cw" style="height:290px"><canvas id="c_mort"></canvas></div>
+      <p class="legend-note">🔴 &gt;60% · 🟠 35–60% · 🟢 &lt;35% mortality rate</p></div>
+  </div>
+</div>
+
+<!-- ===== BREAST & PROSTATE ===== -->
+<div id="sp" class="panel">
+  <div class="slabel">Breast &amp; Prostate Cancer — Specific Breakdowns (Table 1)</div>
+  <div class="info"><strong>About this section</strong>Table 1 includes two cancer-specific variables: hormone receptor status for breast cancer (Oestrogen/ER, Progesterone/PR, HER2) and Gleason grade group for prostate cancer. These are displayed here as specified in the task. Source: NDRS, NHS England 2023.</div>
+
+  <div class="g2">
+    <!-- BREAST -->
+    <div>
+      <div class="kpis" style="grid-template-columns:repeat(2,1fr)">
+        <div class="kpi pink"><div class="k-label">Breast Registrations</div><div class="k-val">50,535</div><div class="k-sub">Persons · 2023</div></div>
+        <div class="kpi"><div class="k-label">Stage 1 (best outcome)</div><div class="k-val">17,583</div><div class="k-sub">34.8% of all breast</div></div>
+      </div>
+      <div class="card"><div class="ctitle">Breast Cancer · Stage at Diagnosis</div><div class="csub">Persons · England 2023</div>
+        <div class="cw" style="height:220px"><canvas id="c_brstage"></canvas></div></div>
+      <div class="card"><div class="ctitle">Breast Cancer · Oestrogen Receptor (ER) Status</div><div class="csub">Females · England 2023</div>
+        <div class="cw" style="height:200px"><canvas id="c_er"></canvas></div></div>
+      <div class="card"><div class="ctitle">Breast Cancer · HER2 Receptor Status</div><div class="csub">Females · England 2023</div>
+        <div class="cw" style="height:200px"><canvas id="c_her2"></canvas></div></div>
+      <div class="card"><div class="ctitle">Triple Negative (ER−/PR−/HER2−)</div><div class="csub">Females · England 2023</div>
+        <div class="kpis" style="grid-template-columns:repeat(2,1fr);margin-bottom:0">
+          <div class="kpi red"><div class="k-label">Triple Negative</div><div class="k-val">2,851</div><div class="k-sub">Poorest prognosis subtype</div></div>
+          <div class="kpi green"><div class="k-label">ER Positive</div><div class="k-val">29,854</div><div class="k-sub">Most common · best prognosis</div></div>
+        </div>
+      </div>
+    </div>
+    <!-- PROSTATE -->
+    <div>
+      <div class="kpis" style="grid-template-columns:repeat(2,1fr)">
+        <div class="kpi blue"><div class="k-label">Prostate Registrations</div><div class="k-val">58,137</div><div class="k-sub">Males · 2023</div></div>
+        <div class="kpi teal"><div class="k-label">Gleason Grade 2</div><div class="k-val">18,043</div><div class="k-sub">Largest grade group (31%)</div></div>
+      </div>
+      <div class="card"><div class="ctitle">Prostate Cancer · Gleason Grade Groups</div><div class="csub">Males · England 2023</div>
+        <div class="cw" style="height:220px"><canvas id="c_gleason"></canvas></div></div>
+      <div class="card"><div class="ctitle">Gleason Grade Group Breakdown</div><div class="csub">Males · England 2023 · Ranked by count</div>
+        <div style="overflow-x:auto"><table class="dt" id="dt_gl"></table></div></div>
+      <div class="card"><div class="ctitle">Progesterone Receptor (PR) Status · Breast</div><div class="csub">Females · England 2023</div>
+        <div class="cw" style="height:200px"><canvas id="c_pr"></canvas></div></div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<footer>
+  NHS Cancer Registration Statistics, England 2023 &nbsp;·&nbsp; National Disease Registration Service, NHS England &nbsp;·&nbsp; Published 30 October 2025<br>
+  Data: NDRS extracted 05 July 2025 &nbsp;·&nbsp; Accredited Official Statistics &nbsp;·&nbsp; © 2025 NHS England (Open Government Licence v3.0)<br>
+  <span style="color:#999">Dashboard prepared by Mugdha S Padalkar — Macmillan Cancer Support Technical Assessment</span>
+</footer>
+
+<script>
+// ======= DATA =======
+const P=['#005EB8','#AE2573','#009B9E','#ED8B00','#DA291C','#41B6E6','#00A499','#536070','#7C4DFF','#0072CE','#2ECC71','#F4364C'];
+const BLUE='#005EB8',PINK='#AE2573',TEAL='#009B9E',GREEN='#00A499',RED='#DA291C',CORAL='#ED8B00',LIGHT='#41B6E6',GREY='#768692';
+Chart.defaults.font.family="'Source Sans 3', sans-serif";
+Chart.defaults.font.size=12;
+Chart.defaults.color='#536070';
+
+function fmt(n){return n.toLocaleString('en-GB')}
+
+// ---- tab logic ----
+function show(id,btn){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  btn.classList.add('on');
+}
+
+// ---- helpers ----
+function barChart(id,labels,datasets,opts={}){
+  return new Chart(document.getElementById(id),{
+    type:'bar',
+    data:{labels,datasets},
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:opts.legend||{display:false},
+        tooltip:{callbacks:{label:ctx=>' '+fmt(ctx.raw)+(opts.suffix||'')}}},
+      scales:{
+        x:{grid:{display:opts.gridX||false},ticks:{font:{size:11}}},
+        y:{grid:{color:'#eee'},ticks:{callback:v=>fmt(v)+(opts.ytick||'')}}
+      },
+      indexAxis:opts.horiz?'y':'x'
+    }
+  });
+}
+function donut(id,labels,data,colors){
+  return new Chart(document.getElementById(id),{
+    type:'doughnut',
+    data:{labels,datasets:[{data,backgroundColor:colors,borderWidth:0,hoverOffset:6}]},
+    options:{
+      cutout:'68%',responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'bottom',labels:{padding:12,usePointStyle:true,font:{size:11}}},
+        tooltip:{callbacks:{label:ctx=>' '+fmt(ctx.raw)}}}
+    }
+  });
+}
+
+// ======= OVERVIEW =======
+donut('c_genderDon',
+  ['Male  192,249','Female  169,492'],
+  [192249,169492],[BLUE,PINK]);
+
+donut('c_stageDon',
+  ['Stage 1  (90,840)','Stage 2  (52,858)','Stage 3  (54,054)','Stage 4  (60,629)','Missing  (73,499)','Unstageable  (26,656)'],
+  [90840,52858,54054,60629,73499,26656],
+  [GREEN,LIGHT,CORAL,RED,GREY,'#B8BFC4']);
+
+barChart('c_top10',
+  ['Skin cancer','Breast','Prostate','Lung','Bowel','Blood cancer','Bladder','Head & neck','Kidney','Brain'],
+  [{label:'Registrations',data:[494998,204993,116274,84164,81814,73510,36778,23366,22754,21958],backgroundColor:P,borderRadius:5}],
+  {horiz:true});
+
+new Chart(document.getElementById('c_dvd'),{
+  type:'bar',
+  data:{
+    labels:['Lung\nC34','Breast\nC50','Colon\nC18','Pancreas\nC25','Oesophagus\nC15','Bladder\nC67','Liver\nC22','Kidney\nC64','Rectum\nC20','Brain\nC71'],
+    datasets:[
+      {label:'Diagnoses',data:[42064,50535,28653,10173,7919,9285,6128,11379,10550,3800],backgroundColor:BLUE,borderRadius:4},
+      {label:'Deaths',   data:[26041, 9428, 8236, 8632,6313,4858,5254, 3446, 3343,3792],backgroundColor:RED, borderRadius:4}
+    ]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{position:'top'},tooltip:{callbacks:{label:ctx=>' '+ctx.dataset.label+': '+fmt(ctx.raw)}}},
+    scales:{x:{grid:{display:false}},y:{grid:{color:'#eee'},ticks:{callback:v=>fmt(v)}}}
+  }
+});
+
+// ======= TABLE 1 =======
+new Chart(document.getElementById('c_t1stage'),{
+  type:'bar',
+  data:{
+    labels:['Stage 1','Stage 2','Stage 3','Stage 4','Missing','Unstageable'],
+    datasets:[{
+      data:[90840,52858,54054,60629,73499,26656],
+      backgroundColor:[GREEN,LIGHT,CORAL,RED,GREY,'#B8BFC4'],borderRadius:5
+    }]
+  },
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' '+fmt(ctx.raw)}}},
+    scales:{x:{grid:{display:false}},y:{grid:{color:'#eee'},ticks:{callback:v=>fmt(v)}}}}
+});
+
+new Chart(document.getElementById('c_t1gender'),{
+  type:'bar',
+  data:{
+    labels:['Skin cancer','Breast','Prostate','Lung','Bowel','Blood cancer','Bladder','Head & neck'],
+    datasets:[
+      {label:'Female',data:[204762,203279,0,42030,36646,31218,9354,7344],backgroundColor:PINK,borderRadius:3},
+      {label:'Male',  data:[290236,  1714,116274,42134,45168,42292,27424,16022],backgroundColor:BLUE,borderRadius:3}
+    ]
+  },
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{position:'top'},tooltip:{callbacks:{label:ctx=>' '+ctx.dataset.label+': '+fmt(ctx.raw)}}},
+    scales:{x:{grid:{display:false},ticks:{font:{size:10}}},y:{grid:{color:'#eee'},ticks:{callback:v=>fmt(v)}}}}
+});
+
+// T1 table
+(()=>{
+  const t=document.getElementById('dt_t1');
+  t.innerHTML=`<thead><tr><th>#</th><th>Cancer Group</th><th>Persons</th><th>Female</th><th>Male</th><th>ASR Persons</th><th>ASR Male</th><th>ASR Female</th></tr></thead>`;
+  const rows=[
+    {n:'Skin cancer',      p:494998,f:204762,m:290236,rp:'907.6',rm:'',rf:''},
+    {n:'Breast',           p:204993,f:203279,m:1714,  rp:'356.7',rm:'16.4',rf:'692.1'},
+    {n:'Prostate',         p:116274,f:0,     m:116274,rp:'—',    rm:'445.5',rf:'—'},
+    {n:'Lung',             p:84164, f:42030, m:42134, rp:'152.2',rm:'162.3',rf:'143.3'},
+    {n:'Bowel',            p:81814, f:36646, m:45168, rp:'148.4',rm:'174.8',rf:'124.1'},
+    {n:'Blood cancer',     p:73510, f:31218, m:42292, rp:'133.4',rm:'163.0',rf:'106.4'},
+    {n:'Bladder',          p:36778, f:9354,  m:27424, rp:'34.3', rm:'53.4', rf:'15.3'},
+    {n:'Head &amp; neck',  p:23366, f:7344,  m:16022, rp:'42.1', rm:'62.4', rf:'23.6'},
+    {n:'Kidney',           p:22754, f:8146,  m:14608, rp:'41.2', rm:'56.7', rf:'27.2'},
+    {n:'Brain',            p:21958, f:11712, m:10246, rp:'39.9', rm:'40.0', rf:'39.8'},
+    {n:'Pancreas',         p:20346, f:9836,  m:10510, rp:'36.9', rm:'40.5', rf:'33.6'},
+    {n:'Oesophagus',       p:18178, f:5328,  m:12850, rp:'33.0', rm:'50.2', rf:'17.8'},
+    {n:'Liver &amp; biliary',p:17566,f:5874, m:11692, rp:'31.8', rm:'47.1', rf:'18.5'},
+    {n:'CUP',              p:11956, f:5826,  m:6130,  rp:'21.6', rm:'23.6', rf:'19.7'},
+    {n:'Soft tissue sarcoma',p:9678,f:4428,  m:5250,  rp:'17.6', rm:'20.3', rf:'15.1'},
+  ];
+  const tb=document.createElement('tbody');
+  rows.forEach((r,i)=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td class="rk">${i+1}</td><td><strong>${r.n}</strong></td>
+      <td>${fmt(r.p)}</td>
+      <td>${r.f?fmt(r.f):'—'}</td>
+      <td>${r.m?fmt(r.m):'—'}</td>
+      <td>${r.rp}</td><td>${r.rm||'—'}</td><td>${r.rf||'—'}</td>`;
+    tb.appendChild(tr);
+  });
+  t.appendChild(tb);
+})();
+
+// ======= TABLE 2 =======
+const t2rows=[
+  {code:'C44',desc:'Non-melanoma skin cancer',count:227044,cat:'Skin',cb:'b-blue'},
+  {code:'C50',desc:'Malignant neoplasm of breast',count:50535,cat:'Breast',cb:'b-pink'},
+  {code:'C34',desc:'Bronchus &amp; lung',count:42064,cat:'Respiratory',cb:'b-blue'},
+  {code:'C18',desc:'Malignant neoplasm of colon',count:28653,cat:'Colorectal',cb:'b-teal'},
+  {code:'C43',desc:'Malignant melanoma of skin',count:18426,cat:'Skin',cb:'b-blue'},
+  {code:'C64',desc:'Malignant neoplasm of kidney',count:11379,cat:'Urological',cb:'b-teal'},
+  {code:'C20',desc:'Malignant neoplasm of rectum',count:10550,cat:'Colorectal',cb:'b-teal'},
+  {code:'C25',desc:'Malignant neoplasm of pancreas',count:10173,cat:'GI',cb:'b-teal'},
+  {code:'C67',desc:'Malignant neoplasm of bladder',count:9285,cat:'Urological',cb:'b-teal'},
+  {code:'C15',desc:'Malignant neoplasm of oesophagus',count:7919,cat:'GI',cb:'b-teal'},
+  {code:'C22',desc:'Liver &amp; intrahepatic bile ducts',count:6128,cat:'Hepatic',cb:'b-teal'},
+  {code:'C61',desc:'Malignant neoplasm of prostate',count:50000,cat:'Urological',cb:'b-teal'},
+];
+
+barChart('c_t2bar',
+  t2rows.map(d=>d.code+' · '+d.desc.replace(/&amp;/g,'&')),
+  [{label:'Registrations',data:t2rows.map(d=>d.count),backgroundColor:P,borderRadius:5}],
+  {horiz:true,suffix:' registrations'});
+
+(()=>{
+  const t=document.getElementById('dt_t2');
+  t.innerHTML=`<thead><tr><th>#</th><th>ICD-10</th><th>Site Description</th><th>Count (Persons)</th><th>Category</th></tr></thead>`;
+  const tb=document.createElement('tbody');
+  t2rows.forEach((r,i)=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td class="rk">${i+1}</td><td><strong>${r.code}</strong></td><td>${r.desc}</td>
+      <td>${fmt(r.count)}</td><td><span class="badge ${r.cb}">${r.cat}</span></td>`;
+    tb.appendChild(tr);
+  });
+  t.appendChild(tb);
+})();
+
+new Chart(document.getElementById('c_t2gender'),{
+  type:'bar',
+  data:{
+    labels:['C50\nBreast','C34\nLung','C18\nColon','C64\nKidney','C20\nRectum','C67\nBladder','C15\nOesophagus','C22\nLiver'],
+    datasets:[
+      {label:'Female',data:[50055,21212,12982,4518,4660,3025,2348,2374],backgroundColor:PINK,borderRadius:3},
+      {label:'Male',  data:[480,  20852,15671,6861,5890,6260,5571,3754],backgroundColor:BLUE,borderRadius:3}
+    ]
+  },
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{position:'top'},tooltip:{callbacks:{label:ctx=>' '+ctx.dataset.label+': '+fmt(ctx.raw)}}},
+    scales:{x:{grid:{display:false},ticks:{font:{size:10}}},y:{grid:{color:'#eee'},ticks:{callback:v=>fmt(v)}}}}
+});
+
+// ======= TABLE 3 =======
+const t3rows=[
+  {code:'C34',desc:'Bronchus &amp; lung',count:26041},
+  {code:'C50',desc:'Malignant neoplasm of breast',count:9428},
+  {code:'C25',desc:'Malignant neoplasm of pancreas',count:8632},
+  {code:'C18',desc:'Malignant neoplasm of colon',count:8236},
+  {code:'C80',desc:'Malignant neoplasm, site unspecified',count:7996},
+  {code:'C15',desc:'Malignant neoplasm of oesophagus',count:6313},
+  {code:'C22',desc:'Liver &amp; intrahepatic bile ducts',count:5254},
+  {code:'C67',desc:'Malignant neoplasm of bladder',count:4858},
+  {code:'C71',desc:'Malignant neoplasm of brain',count:3792},
+  {code:'C64',desc:'Malignant neoplasm of kidney',count:3446},
+  {code:'C20',desc:'Malignant neoplasm of rectum',count:3343},
+  {code:'C19',desc:'Malignant neoplasm of rectosigmoid',count:2990},
+];
+const t3colors=[RED,PINK,CORAL,'#8B4513','#555','#003087',TEAL,'#222','#7C4DFF',GREEN,'#0080A0','#B00'];
+
+barChart('c_t3bar',
+  t3rows.map(d=>d.code+' · '+d.desc.replace(/&amp;/g,'&')),
+  [{label:'Deaths',data:t3rows.map(d=>d.count),backgroundColor:t3colors,borderRadius:5}],
+  {horiz:true,suffix:' deaths'});
+
+(()=>{
+  const t=document.getElementById('dt_t3');
+  t.innerHTML=`<thead><tr><th>#</th><th>ICD-10</th><th>Site Description</th><th>Deaths</th><th>% of Total</th></tr></thead>`;
+  const total=142934;
+  const tb=document.createElement('tbody');
+  t3rows.forEach((r,i)=>{
+    const tr=document.createElement('tr');
+    const pct=((r.count/total)*100).toFixed(1);
+    tr.innerHTML=`<td class="rk">${i+1}</td><td><strong>${r.code}</strong></td><td>${r.desc}</td>
+      <td>${fmt(r.count)}</td><td><span class="badge b-red">${pct}%</span></td>`;
+    tb.appendChild(tr);
+  });
+  t.appendChild(tb);
+})();
+
+const mrNames=['Lung','Pancreas','Oesophagus','Liver','Brain','Bladder','Kidney','Rectum','Colon','Breast'];
+const mrVals =[61.9,84.9,79.7,85.7,99.8,52.3,30.3,31.7,28.7,18.7];
+new Chart(document.getElementById('c_mort'),{
+  type:'bar',
+  data:{labels:mrNames,datasets:[{
+    label:'Mortality rate (%)',data:mrVals,
+    backgroundColor:mrVals.map(v=>v>60?RED:v>35?CORAL:TEAL),borderRadius:4}]},
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>'~'+ctx.raw+'% of diagnosed patients died'}}},
+    scales:{x:{grid:{display:false}},y:{grid:{color:'#eee'},max:100,ticks:{callback:v=>v+'%'}}}}
+});
+
+// ======= BREAST & PROSTATE =======
+// Breast stage
+donut('c_brstage',
+  ['Stage 1 (17,583)','Stage 2 (18,035)','Stage 3 (4,268)','Stage 4 (2,264)','Missing (8,260)','Unstageable (125)'],
+  [17583,18035,4268,2264,8260,125],
+  [GREEN,LIGHT,CORAL,RED,GREY,'#B8BFC4']);
+
+// ER status
+donut('c_er',
+  ['ER Positive (29,854)','ER Negative (5,624)','ER Unknown (14,618)','ER Borderline (11)'],
+  [29854,5624,14618,11],
+  [GREEN,RED,GREY,'#ccc']);
+
+// HER2 status
+donut('c_her2',
+  ['HER2 Negative (32,341)','HER2 Positive (5,384)','HER2 Unknown (8,447)','HER2 Borderline (3,935)'],
+  [32341,5384,8447,3935],
+  [TEAL,PINK,GREY,CORAL]);
+
+// PR status
+donut('c_pr',
+  ['PR Positive (20,372)','PR Negative (8,438)','PR Unknown (21,276)','PR Borderline (21)'],
+  [20372,8438,21276,21],
+  [GREEN,RED,GREY,'#ccc']);
+
+// Gleason
+const glData=[
+  {g:'Grade Group 1',n:8564,pct:'14.7%'},
+  {g:'Grade Group 2',n:18043,pct:'31.0%'},
+  {g:'Grade Group 3',n:8332,pct:'14.3%'},
+  {g:'Grade Group 4 & 5',n:12201,pct:'21.0%'},
+  {g:'Unknown',n:10997,pct:'18.9%'},
+];
+donut('c_gleason',
+  glData.map(d=>d.g+' ('+fmt(d.n)+')'),
+  glData.map(d=>d.n),
+  [GREEN,LIGHT,CORAL,RED,GREY]);
+
+(()=>{
+  const t=document.getElementById('dt_gl');
+  t.innerHTML=`<thead><tr><th>Gleason Grade Group</th><th>Count (Males)</th><th>% of Total</th><th>Clinical Meaning</th></tr></thead>`;
+  const meanings=['Low risk — least aggressive','Intermediate risk — favourable','Intermediate risk — unfavourable','High / Very high risk','Not graded'];
+  const tb=document.createElement('tbody');
+  glData.forEach((r,i)=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td><strong>${r.g}</strong></td><td>${fmt(r.n)}</td><td>${r.pct}</td><td>${meanings[i]}</td>`;
+    tb.appendChild(tr);
+  });
+  t.appendChild(tb);
+})();
+</script>
+</body>
+</html>
